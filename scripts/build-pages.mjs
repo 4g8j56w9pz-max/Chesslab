@@ -31,6 +31,7 @@ for (const file of [
 for (const directory of [
   "icons",
   "pieces",
+  "games/rivet-run",
   "games/water-sort",
   "games/lock-pop",
   "games/soundboard",

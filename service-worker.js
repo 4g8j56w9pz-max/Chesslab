@@ -1,8 +1,17 @@
-const CACHE_NAME = "midnight-games-v25";
+const CACHE_NAME = "midnight-games-v26";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./chesslab.html",
+  "./games/rivet-run/",
+  "./games/rivet-run/index.html",
+  "./games/rivet-run/bot.svg",
+  "./games/rivet-run/title.svg",
+  "./games/rivet-run/assets/index-8q3Fj3l8.js",
+  "./games/rivet-run/assets/index-Dw6HiDVK.css",
+  "./games/rivet-run/assets/lilita-one-latin-400-normal-87r-Z-Re.woff2",
+  "./games/rivet-run/assets/lilita-one-latin-400-normal-DXkechA3.woff",
+  "./games/rivet-run/assets/nunito-latin-wght-normal-BzFMHfZw.woff2",
   "./games/water-sort/",
   "./games/water-sort/index.html",
   "./games/water-sort/water-sort.css",
@@ -64,7 +73,7 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(cacheNames => Promise.all(
       cacheNames
-        .filter(cacheName => cacheName !== CACHE_NAME)
+        .filter(cacheName => cacheName.startsWith("midnight-games-v") && cacheName !== CACHE_NAME)
         .map(cacheName => caches.delete(cacheName))
     ))
   );
