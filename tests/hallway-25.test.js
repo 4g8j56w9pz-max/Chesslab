@@ -191,21 +191,33 @@ test('service worker refreshes the old arcade cache and precaches both Hallway25
   const handlers = new Map(), deleted = [];
   let cacheName, shell, skipped = false, claimed = false, pending;
   const context = vm.createContext({
+    Request: class {
+      constructor(url, options) { this.url = url; this.cache = options.cache; }
+    },
     self: {
       addEventListener(name, handler) { handlers.set(name, handler); },
       skipWaiting() { skipped = true; },
       clients: { claim() { claimed = true; } }
     },
     caches: {
-      async open(name) { cacheName = name; return { async addAll(paths) { shell = Array.from(paths); } }; },
-      async keys() { return ['midnight-games-v23', 'midnight-games-v24', 'midnight-games-v25', 'other-site', cacheName]; },
+      async open(name) {
+        cacheName = name;
+        return { async addAll(paths) {
+          shell = Array.from(paths, request => {
+            const path = request.url ?? request;
+            if (path.endsWith('/') || path.endsWith('.html')) assert.equal(request.cache, 'reload', path);
+            return path;
+          });
+        } };
+      },
+      async keys() { return ['midnight-games-v23', 'midnight-games-v24', 'midnight-games-v25', 'midnight-games-v26', 'other-site', cacheName]; },
       async delete(name) { deleted.push(name); return true; }
     }
   });
   vm.runInContext(worker, context, { filename: 'service-worker.js' });
   handlers.get('install')({ waitUntil(work) { pending = work; } });
   await pending;
-  assert.equal(cacheName, 'midnight-games-v26');
+  assert.equal(cacheName, 'midnight-games-v27');
   assert.match(cacheName, /^midnight-games-v\d+$/);
   assert.ok(shell.includes('./index.html'));
   for (const route of ['./games/hallway-25/', './games/hallway-25/index.html']) {
@@ -214,6 +226,6 @@ test('service worker refreshes the old arcade cache and precaches both Hallway25
   assert.equal(skipped, true);
   handlers.get('activate')({ waitUntil(work) { pending = work; } });
   await pending;
-  assert.deepEqual(deleted, ['midnight-games-v23', 'midnight-games-v24', 'midnight-games-v25']);
+  assert.deepEqual(deleted, ['midnight-games-v23', 'midnight-games-v24', 'midnight-games-v25', 'midnight-games-v26']);
   assert.equal(claimed, true);
 });

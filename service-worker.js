@@ -1,4 +1,4 @@
-const CACHE_NAME = "midnight-games-v26";
+const CACHE_NAME = "midnight-games-v27";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -63,8 +63,13 @@ const APP_SHELL = [
 ];
 
 self.addEventListener("install", event => {
+  // A returning player can still have a fresh HTTP copy of the previous menu.
+  // Fetch the new documents before switching offline caches.
+  const files = APP_SHELL.map(path =>
+    path.endsWith("/") || path.endsWith(".html") ? new Request(path, { cache: "reload" }) : path
+  );
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL))
+    caches.open(CACHE_NAME).then(cache => cache.addAll(files))
   );
   self.skipWaiting();
 });
